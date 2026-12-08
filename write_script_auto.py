@@ -29,8 +29,8 @@ def load_custom_words(script_base_dir: Path, language: str) -> dict:
 
 
 def main():
-    platform = "dos"
-    # platform = "pc98"
+    # platform = "dos"
+    platform = "pc98"
     ws_num = 1
     tag = ""
     copy_subdir = ""
@@ -76,8 +76,6 @@ def main():
             continue
 
         # if "MAIN.EXE" not in file.name:
-        #     continue
-        # if "BGSET.EXE" not in file.name:
         #     continue
 
         org_fn = file.name.replace("_kor.json", "")

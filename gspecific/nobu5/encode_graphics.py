@@ -720,62 +720,73 @@ def encode_map_directions(workspace: Path, *, all_artifacts: bool = False) -> in
 
 def encode_graph_keypad(workspace: Path, *, all_artifacts: bool = False) -> int:
     input_dir = workspace / "binary_inputs-pc98" / "GRAPH.NB5"
-    stem = f"{GRAPH_KEYPAD_OFFSET:06x}"
-    png_path = input_dir / f"{stem}.kor.png"
-    if not png_path.is_file():
+    # MAIN.EXE sub_3AF16 draws the separate 32x16 out-of-range label.
+    records = [
+        (0x007E0, 32, 16, 0xC0),
+        (GRAPH_KEYPAD_OFFSET, GRAPH_KEYPAD_WIDTH, GRAPH_KEYPAD_HEIGHT, GRAPH_KEYPAD_SIZE),
+    ]
+    available = [record for record in records if (input_dir / f"{record[0]:06x}.kor.png").is_file()]
+    if not available:
         return 0
 
     source_path = workspace / "jpn-pc98" / "GRAPH.NB5"
     source = bytearray(source_path.read_bytes())
-    start = GRAPH_KEYPAD_OFFSET
-    end = start + GRAPH_KEYPAD_SIZE
-    if end > len(source):
-        raise EncodeError("GRAPH.NB5 keypad block at 0x00585E is outside the file")
-    indices = image_to_indices(png_path, GRAPH_KEYPAD_WIDTH, GRAPH_KEYPAD_HEIGHT, GRAPH_KEYPAD_PALETTE_8)
-    planar = encode_interleaved_planar(indices, GRAPH_KEYPAD_WIDTH, GRAPH_KEYPAD_HEIGHT, 3)
-    if len(planar) != GRAPH_KEYPAD_SIZE:
-        raise EncodeError(f"{png_path}: encoded size {len(planar)} does not match {GRAPH_KEYPAD_SIZE}")
-    if decode_interleaved_planar(planar, GRAPH_KEYPAD_WIDTH, GRAPH_KEYPAD_HEIGHT, 3) != indices:
-        raise EncodeError(f"{png_path}: encoded GRAPH pixels do not round-trip")
+    entries = []
+    json_entries = []
+    for start, width, height, size in available:
+        stem = f"{start:06x}"
+        png_path = input_dir / f"{stem}.kor.png"
+        end = start + size
+        if end > len(source):
+            raise EncodeError(f"GRAPH.NB5 block at 0x{start:06X} is outside the file")
+        indices = image_to_indices(png_path, width, height, GRAPH_KEYPAD_PALETTE_8)
+        planar = encode_interleaved_planar(indices, width, height, 3)
+        if len(planar) != size:
+            raise EncodeError(f"{png_path}: encoded size {len(planar)} does not match {size}")
+        if decode_interleaved_planar(planar, width, height, 3) != indices:
+            raise EncodeError(f"{png_path}: encoded GRAPH pixels do not round-trip")
 
-    replacement_path = input_dir / f"{stem}.kor.bin"
-    replacement_path.write_bytes(planar)
-    source[start:end] = planar
-    output_path = input_dir / "GRAPH.NB5"
-    output_path.write_bytes(source)
-    files = {"png": png_path.name, "replacement": replacement_path.name}
-    planar_path = input_dir / f"{stem}.pln.kor.bin"
-    indices_path = input_dir / f"{stem}.idx.kor.bin"
-    if all_artifacts:
-        planar_path.write_bytes(planar)
-        indices_path.write_bytes(indices)
-        files.update({"planar": planar_path.name, "pixels": indices_path.name})
-    else:
-        planar_path.unlink(missing_ok=True)
-        indices_path.unlink(missing_ok=True)
+        replacement_path = input_dir / f"{stem}.kor.bin"
+        replacement_path.write_bytes(planar)
+        source[start:end] = planar
+        files = {"png": png_path.name, "replacement": replacement_path.name}
+        planar_path = input_dir / f"{stem}.pln.kor.bin"
+        indices_path = input_dir / f"{stem}.idx.kor.bin"
+        if all_artifacts:
+            planar_path.write_bytes(planar)
+            indices_path.write_bytes(indices)
+            files.update({"planar": planar_path.name, "pixels": indices_path.name})
+        else:
+            planar_path.unlink(missing_ok=True)
+            indices_path.unlink(missing_ok=True)
 
-    write_binary_input_json(workspace, "GRAPH.NB5", [{"start": start, "end": end, "replacement": replacement_path.name}])
-    report = {
-        "source": source_path.name,
-        "format": "Nobu5 GRAPH uncompressed 3bpp keypad replacement",
-        "output": output_path.name,
-        "output_mode": "fixed-record",
-        "entries": [{
+        json_entries.append({"start": start, "end": end, "replacement": replacement_path.name})
+        entries.append({
             "offset": f"0x{start:06X}",
-            "width": GRAPH_KEYPAD_WIDTH,
-            "height": GRAPH_KEYPAD_HEIGHT,
-            "original_size": GRAPH_KEYPAD_SIZE,
+            "width": width,
+            "height": height,
+            "original_size": size,
             "output_size": len(planar),
             "files": files,
-        }],
+        })
+        print(f"{png_path}: uncompressed={len(planar)} record={size}")
+
+    output_path = input_dir / "GRAPH.NB5"
+    output_path.write_bytes(source)
+    write_binary_input_json(workspace, "GRAPH.NB5", json_entries)
+    report = {
+        "source": source_path.name,
+        "format": "Nobu5 GRAPH uncompressed 3bpp replacements",
+        "output": output_path.name,
+        "output_mode": "fixed-record",
+        "entries": entries,
     }
     (input_dir / "encode_log.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
         newline="\r\n",
     )
-    print(f"{png_path}: uncompressed={len(planar)} record={GRAPH_KEYPAD_SIZE}")
-    return 1
+    return len(entries)
 
 
 def encode_main_date(workspace: Path, *, all_artifacts: bool = False) -> int:
