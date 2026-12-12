@@ -63,9 +63,7 @@ class Script:
         self.encoding = raw_script.pop("encoding", None)
         self.custom_input = raw_script.pop("custom_input", None)
         self.binary_input = raw_script.pop("binary_input", None)
-        self.script: Dict[str, Content] = {
-            address: Content.parse(sentence) for address, sentence in raw_script.items()
-        }
+        self.script: Dict[str, Content] = {address: Content.parse(sentence) for address, sentence in raw_script.items()}
 
     def apply_zero_padding(self, data: bytearray) -> bytearray:
         """Apply zero padding to the binary data
@@ -560,7 +558,10 @@ class Script:
 
                 # Check if the format is right
                 num_codes = epos - spos + 1
-                if len(binary_data) != num_codes:
+                # A range covering the complete source file is a whole-file
+                # replacement. Compressed resources may grow or shrink.
+                whole_file = spos == 0 and epos == len(data) - 1
+                if len(binary_data) != num_codes and not whole_file:
                     raise ValueError(
                         f"The length of binary input is not matched. {address}:{len(binary_data)} != {num_codes}"
                     )

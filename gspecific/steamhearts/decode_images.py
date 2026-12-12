@@ -3,6 +3,7 @@
 Run from the code directory:
 python -m gspecific.steamhearts.decode_images --source ../workspace1/jpn-pc98 --output ../workspace1/image-pc98
 """
+
 from __future__ import annotations
 
 import argparse
@@ -13,9 +14,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from .image_codec import decode_gem, decode_hat, decode_hp2, decode_toy, huffman_decode
+from gspecific.steamhearts.image_codec import decode_gem, decode_hat, decode_hp2, decode_toy, huffman_decode
 
 EXTENSIONS = {".TOY", ".HOY", ".GEM", ".HEM", ".HAT", ".HP2"}
+
+DEFAULT_SOURCE = "c:/work_han/workspace2/jpn-pc98"
+DEFAULT_OUTPUT = "c:/work_han/workspace2/image-pc98"
 
 
 def save_json(path: Path, value):
@@ -90,30 +94,38 @@ def decode_file(source: Path, output: Path, relative: Path, language: str, palet
             alpha_name = f"{stem}.alpha.{language}.bin"
             (artifact_dir / alpha_name).write_bytes(alpha)
             metadata["alpha_file"] = alpha_name
-        metadata.update(width=picture.width, height=picture.height, bpp=1 if extension == ".HAT" else 4,
-                        source=str(source), source_sha256=hashlib.sha256(original).hexdigest(),
-                        png=f"png/{png_name}", palette_rgb=picture.palette)
+        metadata.update(
+            width=picture.width,
+            height=picture.height,
+            bpp=1 if extension == ".HAT" else 4,
+            source=str(source),
+            source_sha256=hashlib.sha256(original).hexdigest(),
+            png=f"png/{png_name}",
+            palette_rgb=picture.palette,
+        )
         save_json(artifact_dir / f"{stem}.meta.json", metadata)
         frames.append({"png": f"png/{png_name}", "width": picture.width, "height": picture.height})
     if len(pictures) > 1:
         columns = 4
         cell_width = max(p.width for p in pictures) + 16
         cell_height = max(p.height for p in pictures) + 30
-        sheet = Image.new("RGB", (columns * cell_width, ((len(pictures) + columns - 1) // columns) * cell_height), "#303030")
+        sheet = Image.new(
+            "RGB", (columns * cell_width, ((len(pictures) + columns - 1) // columns) * cell_height), "#303030"
+        )
         draw = ImageDraw.Draw(sheet)
         for index, picture in enumerate(pictures):
             x, y = (index % columns) * cell_width, (index // columns) * cell_height
             image = image_for(picture).convert("RGBA")
             sheet.paste(image, (x + 8, y + 22), image)
-            draw.text((x + 8, y + 4), f'{picture.metadata["frame"]:04d}', fill="white")
+            draw.text((x + 8, y + 4), f"{picture.metadata['frame']:04d}", fill="white")
         sheet.save(output / "png" / f"{flat_name}.sheet.{language}.png")
     return frames
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--language", choices=("jpn", "kor"), default="jpn")
     parser.add_argument("--palette-source", type=Path, help="Gem/HEM palette for HP2 sprite previews")
     args = parser.parse_args()
@@ -147,7 +159,9 @@ def main():
         "HAT is exported as a white monochrome preview, independent of runtime palette/fades.",
     ]
     save_json(output / "decode_report.json", report)
-    print(f'{report["decoded_files"]} files, {report["decoded_frames"]} frames, {len(report["errors"])} errors -> {output / "png"}')
+    print(
+        f"{report['decoded_files']} files, {report['decoded_frames']} frames, {len(report['errors'])} errors -> {output / 'png'}"
+    )
     if report["errors"]:
         raise SystemExit(1)
 

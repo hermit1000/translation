@@ -1,5 +1,6 @@
 import struct
 from module.compress.lzss_gss2 import LZSS_GSS2
+from module.compress.lzss_briganty import LZSS_Briganty
 
 
 def _xor_process(data, encoding_info: str, is_encoding=False):
@@ -34,6 +35,11 @@ def _xor_process(data, encoding_info: str, is_encoding=False):
             data = lzss.compress(data)
         else:
             data = lzss.decompress(data)
+        data = bytearray(data)
+
+    if encoding_info == "lzss:briganty":
+        lzss = LZSS_Briganty()
+        data = lzss.compress(data) if is_encoding else lzss.decompress(data)
         data = bytearray(data)
 
     return data

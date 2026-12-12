@@ -93,8 +93,8 @@ def encode_hat(original: bytes, indices: bytes) -> bytes:
     return encoded
 
 
-def encode_toy5(original: bytes, indices: bytes) -> bytes:
-    reference = decode_toy(original)
+def encode_toy5(original: bytes, indices: bytes, *, reference: Picture | None = None) -> bytes:
+    reference = decode_toy(original) if reference is None else reference
     if reference.metadata["format"] != "TOY5":
         raise ValueError("only TOY5 encoding is supported")
     if indices == reference.indices:
@@ -195,12 +195,29 @@ def encode_gem(original: bytes, indices: bytes) -> bytes:
         if phase:
             commands.append(0)
         position = saved
-        for n, destination in enumerate(positions):
-            if phase == 0 and n == 0:
-                continue  # first pattern is written implicitly at position 0
+        n = 1 if phase == 0 else 0
+        while n < len(positions):
+            destination = positions[n]
             distance = destination - position
             if not 0 < distance <= 65535:
                 raise ValueError("invalid Gem phase movement")
+            # Native repeat commands write runs at stride 1, 2 or 4.
+            # Keep the phase's first movement explicit so its anchor is saved.
+            run = 1
+            if distance in (1, 2, 4) and not (phase and n == 0):
+                while n + run < len(positions) and positions[n + run] - positions[n + run - 1] == distance:
+                    run += 1
+            if run >= 2:
+                tag = {1: 64, 2: 32, 4: 16}[distance]
+                if run < tag // 2:
+                    commands.append(tag | run)
+                elif run < (tag // 2) * 256:
+                    commands.extend((tag | (tag // 2) | (run >> 8), run & 255))
+                else:
+                    commands.extend((tag, run >> 8, run & 255))
+                position = positions[n + run - 1]
+                n += run
+                continue
             # Tag 80, low zero: two-byte big-endian distance.
             if distance < 64:
                 commands.append(0x80 | distance)
@@ -211,6 +228,7 @@ def encode_gem(original: bytes, indices: bytes) -> bytes:
             position = destination
             if phase and n == 0:
                 saved = destination
+            n += 1
     commands.extend(b"\x00\x00")
     prefix_end = original.index(0, 40) + 1
     prefix = bytearray(original[:prefix_end])
