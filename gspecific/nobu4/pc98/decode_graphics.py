@@ -21,7 +21,7 @@ def main():
     parser.add_argument("--code-root", type=Path, default=Path("C:/work_han/translation"))
     args = parser.parse_args()
     sys.path.insert(0, str(args.code_root))
-    from gspecific.nobu5.decode_graphics import decode_slogo_image, PC98_PALETTE_8
+    from gspecific.nobu5pk.decode_graphics import decode_slogo_image, PC98_PALETTE_8
     from module.pc98_image.planar import decode_interleaved_planar, encode_interleaved_planar
     from PIL import Image
 

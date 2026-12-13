@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from gspecific.nobu5.make_kor_graphic import BISCO_PATH, FONT_TABLE_PATH, glyph_mask
+from gspecific.nobu5pk.make_kor_graphic import BISCO_PATH, FONT_TABLE_PATH, glyph_mask
 from module.font_table import FontTable
 
 

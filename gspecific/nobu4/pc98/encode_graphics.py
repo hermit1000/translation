@@ -73,7 +73,7 @@ def main():
     sys.path.insert(0, str(args.code_root))
     from PIL import Image
     from module.pc98_image.planar import encode_interleaved_planar, decode_interleaved_planar
-    from gspecific.nobu5.decode_graphics import decode_slogo_image
+    from gspecific.nobu5pk.decode_graphics import decode_slogo_image
 
     root = args.workspace.resolve()
     input_root = root / "binary_inputs-pc98"

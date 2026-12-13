@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from gspecific.nobu5.decode_graphics import GRAPH_KEYPAD_HEIGHT, GRAPH_KEYPAD_PALETTE_8, GRAPH_KEYPAD_WIDTH
+from gspecific.nobu5pk.decode_graphics import GRAPH_KEYPAD_HEIGHT, GRAPH_KEYPAD_PALETTE_8, GRAPH_KEYPAD_WIDTH
 from module.font_image import return_img_roi
 from module.font_table import FontTable
 

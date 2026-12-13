@@ -1,6 +1,6 @@
-# NOBU5 MAIN.EXE 이름 테이블 범위
+# NOBU5PK MAIN.EXE 이름 테이블 범위
 
-기준 파일: `gspecific/nobu5/extract_nb5_name_scripts.py`
+기준 파일: `gspecific/nobu5pk/extract_nb5_name_scripts.py`
 
 이번 `set_code_from_db_nobu5.py`에서는 성명 쌍만 처리한다. 아래 단독 이름 테이블은 추후 필요할 때 별도 규칙을 추가한다.
 

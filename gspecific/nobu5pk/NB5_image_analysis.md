@@ -37,7 +37,7 @@ mask이므로 비압축 planar 이미지로 추출한다.
 한글 문자 이미지 생성은 코드폴더에서 다음 명령을 실행한다.
 
 ```powershell
-& C:\Users\hyunx\miniconda3\python.exe -m gspecific.nobu5.make_sopen_graphic
+& C:\Users\hyunx\miniconda3\python.exe -m gspecific.nobu5pk.make_sopen_graphic
 ```
 
 `binary_inputs-pc98/SOPEN.NB5/text.json`의 `kor`와 `direction`을 읽어
@@ -195,7 +195,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from gspecific.nobu5.make_kor_graphic import (
+from gspecific.nobu5pk.make_kor_graphic import (
     BISCO_PATH,
     FONT_TABLE_PATH,
     TextPlacement,

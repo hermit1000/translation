@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from gspecific.nobu5.decode_graphics import (
+from gspecific.nobu5pk.decode_graphics import (
     END_CALLIGRAPHY_COLUMNS,
     END_CALLIGRAPHY_HEIGHT,
     END_CALLIGRAPHY_OFFSET,

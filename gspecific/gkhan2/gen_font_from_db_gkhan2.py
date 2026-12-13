@@ -63,7 +63,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     font_name = DEFAULT_FONT_NAME
     ret_code_dict = {}
 
-    # One-byte name endings, using the same layout as nobu5.
+    # One-byte name endings, using the same layout as nobu5pk.
     input_cand_1byte = ["|라", "|비", "|히"]
     # Keep the original three one-byte codes, then append the new letters.
     input_cand_1byte += sorted(["|나", "|네", "|누", "|란", "|리", "|센", "|즈"])

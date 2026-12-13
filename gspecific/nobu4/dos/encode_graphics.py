@@ -15,7 +15,7 @@ code_root = Path(__file__).resolve().parents[3]
 if not (code_root / 'module').is_dir():
     code_root = Path('C:/work_han/translation')
 sys.path.insert(0, str(code_root))
-from gspecific.nobu5.decode_graphics import decode_slogo_image
+from gspecific.nobu5pk.decode_graphics import decode_slogo_image
 from module.pc98_image.planar import encode_interleaved_planar, decode_interleaved_planar
 
 

@@ -25,7 +25,7 @@ from module.name_codec import (
 from module.name_db import NameDB
 from module.script import Script
 
-from gspecific.nobu5.extract_nb5_name_scripts import (
+from gspecific.nobu5pk.extract_nb5_name_scripts import (
     DEFAULT_WORKSPACE,
     FAMILY_OFFSET,
     FIELD_SIZE,

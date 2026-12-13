@@ -16,7 +16,7 @@ def main():
     args = parser.parse_args()
     sys.path.insert(0, str(args.code_root))
     from PIL import Image
-    from gspecific.nobu5.decode_graphics import decode_slogo_image
+    from gspecific.nobu5pk.decode_graphics import decode_slogo_image
     from module.pc98_image.planar import decode_interleaved_planar, encode_interleaved_planar
 
     root = args.workspace.resolve()
