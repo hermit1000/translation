@@ -21,25 +21,23 @@ def get_cached_font_table(
     custom_path_hash = hashlib.sha256(custom_path_key.encode("utf-8")).hexdigest()[:12]
     custom_path_name = custom_char_path.stem if custom_char_path is not None else "no-custom-char"
     cache_path = base_dir / f"{file_path.stem}-{custom_path_name}-{custom_path_hash}.pkl"
-
+    fingerprint = hashlib.sha256(file_path.read_bytes())
+    if custom_char_path is not None and custom_char_path.exists():
+        fingerprint.update(b"\0custom\0")
+        fingerprint.update(custom_char_path.read_bytes())
+    source_fingerprint = fingerprint.hexdigest()
     if cache_path.exists():
-        mtime_cache = cache_path.stat().st_mtime
-        mtime_font = file_path.stat().st_mtime
-        mtime_custom = (
-            custom_char_path.stat().st_mtime
-            if custom_char_path is not None and custom_char_path.exists()
-            else 0
-        )
-
-        if mtime_cache > mtime_font and mtime_cache > mtime_custom:
-            try:
-                with open(cache_path, "rb") as f:
-                    return cast(FontTable, pickle.load(f))
-            except (pickle.PickleError, EOFError, AttributeError):
-                pass  # Create a new cache file when loading fails
+        try:
+            with open(cache_path, "rb") as f:
+                cached = cast(FontTable, pickle.load(f))
+            if getattr(cached, "_source_fingerprint", None) == source_fingerprint:
+                return cached
+        except (pickle.PickleError, EOFError, AttributeError):
+            pass  # Create a new cache file when loading fails
 
     # Create a new cache file and save it
     font_table = FontTable(file_path=file_path, custom_char_path=custom_char_path)
+    font_table._source_fingerprint = source_fingerprint
     try:
         with open(cache_path, "wb") as f:
             pickle.dump(font_table, f)
