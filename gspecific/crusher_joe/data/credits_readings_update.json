@@ -1,0 +1,15 @@
+{
+  "policy":"The user authorized ordinary Japanese readings for names without confirmed readings. These five are provisional, not verified readings.",
+  "provisional":[
+    {"kanji":"流出 保","kana":"りゅうしゅつ たもつ","korean":"류슈쓰 다모쓰","note":"流出 uses the ordinary on-reading; actual surname pronunciation remains unknown."},
+    {"kanji":"嶋津 義一","kana":"しまづ ぎいち","korean":"시마즈 기이치","note":"Ordinary surname and on-reading of 義一; the actual personal reading may differ."},
+    {"kanji":"大河内 努","kana":"おおこうち つとむ","korean":"오코우치 쓰토무"},
+    {"kanji":"小見 浩史","kana":"おみ ひろし","korean":"오미 히로시"},
+    {"kanji":"山田 高史","kana":"やまだ たかし","korean":"야마다 다카시"}
+  ],
+  "new_verified":[
+    {"kanji":"西村 直樹","kana":"にしむら なおき","korean":"니시무라 나오키","reading_source":"https://ci.nii.ac.jp/ncid/BA76495764.amp","identity_source":"https://www.ida.ac.jp/20017/pdf/2023Zitsumuka.pdf"},
+    {"kanji":"渡辺 寛太","kana":"わたなべ かんた","korean":"와타나베 간타","source":"https://w.atwiki.jp/gmcomposer/pages/58.html"},
+    {"kanji":"羽山 淳一","kana":"はやま じゅんいち","korean":"하야마 준이치","source":"https://bgm.tv/person/1312"}
+  ]
+}

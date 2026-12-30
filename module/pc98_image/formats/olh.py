@@ -166,7 +166,9 @@ class OLH:
                     palette_raw.append((r, g, b))
                     palette.append((r * 17, g * 17, b * 17))
 
-            palette_changed, pseudo_palette = check_duplicated_elements(palette)
+            palette_changed, pseudo_palette = (
+                check_duplicated_elements(palette) if palette is not None else (False, None)
+            )
 
             current_pos = src.tell()
             next_olh_pos = data.find(b"OLH", current_pos)
